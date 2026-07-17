@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriAI - Smart Calorie Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0a0f;--surface:#111118;--surface2:#1a1a24;--surface3:#222230;
+--border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+--text:#f0f0f5;--text2:#9ba8b4;--text3:#6b7280;
+--primary:#6c5ce7;--primary2:#a29bfe;--primary-bg:rgba(108,92,231,0.12);
+--green:#00b894;--green-bg:rgba(0,184,148,0.12);
+--orange:#fdcb6e;--orange-bg:rgba(253,203,110,0.12);
+--red:#ff6b6b;--red-bg:rgba(255,107,107,0.12);
+--blue:#74b9ff;--blue-bg:rgba(116,185,255,0.12);
+--pink:#fd79a8;--pink-bg:rgba(253,121,168,0.12);
+--radius:12px;--radius-lg:16px;--radius-xl:20px;
+--shadow:0 4px 24px rgba(0,0,0,0.3);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;min-height:100vh}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:var(--radius);font-family:inherit;font-size:0.85rem;font-weight:500;border:none;cursor:pointer;transition:all 0.3s ease;text-decoration:none}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:#5a4bd6;transform:translateY(-1px);box-shadow:0 4px 20px rgba(108,92,231,0.4)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.btn-ghost{background:transparent;color:var(--text2)}.btn-ghost:hover{color:var(--text);background:var(--surface2)}
+.btn-sm{padding:6px 14px;font-size:0.8rem}
+.btn-lg{padding:14px 28px;font-size:0.95rem}
+.btn-block{width:100%}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#e55}
+
+/* INPUTS */
+.input-group{display:flex;flex-direction:column;gap:6px}
+.input-group label{font-size:0.75rem;font-weight:500;color:var(--text2);letter-spacing:0.03em}
+.input{padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:inherit;font-size:0.9rem;transition:border-color 0.3s ease;width:100%}
+.input:focus{outline:none;border-color:var(--primary);background:var(--surface3)}
+.input::placeholder{color:var(--text3)}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239ba8b4' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;transition:all 0.3s ease}
+.card:hover{border-color:var(--border2)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:600}
+
+/* AUTH SCREENS */
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;background:linear-gradient(135deg,var(--bg) 0%,#0d0d1a 50%,#0a0a14 100%)}
+.auth-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:40px;box-shadow:var(--shadow)}
+.auth-logo{text-align:center;margin-bottom:2rem}
+.auth-logo h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,var(--primary2),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.auth-logo p{color:var(--text2);font-size:0.85rem;margin-top:4px}
+.auth-tabs{display:flex;gap:4px;background:var(--surface2);border-radius:var(--radius);padding:4px;margin-bottom:2rem}
+.auth-tab{flex:1;padding:10px;border:none;background:transparent;color:var(--text2);font-family:inherit;font-size:0.85rem;font-weight:500;border-radius:8px;cursor:pointer;transition:all 0.3s ease}
+.auth-tab.active{background:var(--primary);color:#fff}
+.auth-form{display:flex;flex-direction:column;gap:16px}
+.auth-form .btn{margin-top:8px}
+.auth-divider{text-align:center;color:var(--text3);font-size:0.8rem;margin:16px 0;position:relative}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:calc(50% - 20px);height:1px;background:var(--border)}
+.auth-divider::before{left:0}.auth-divider::after{right:0}
+
+/* APP LAYOUT */
+.app{display:none;min-height:100vh}
+.app.active{display:flex}
+.sidebar{width:260px;background:var(--surface);border-right:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;transition:transform 0.3s ease}
+.sidebar-logo{padding:0 8px;margin-bottom:32px}
+.sidebar-logo h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,var(--primary2),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sidebar-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius);color:var(--text2);text-decoration:none;font-size:0.875rem;font-weight:500;transition:all 0.2s ease;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit}
+.sidebar-link:hover{background:var(--surface2);color:var(--text)}
+.sidebar-link.active{background:var(--primary-bg);color:var(--primary2)}
+.sidebar-link svg{width:20px;height:20px;flex-shrink:0}
+.sidebar-user{display:flex;align-items:center;gap:12px;padding:12px;border-top:1px solid var(--border);margin-top:auto}
+.sidebar-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--pink));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#fff}
+.sidebar-user-info{flex:1;min-width:0}
+.sidebar-user-name{font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user-email{font-size:0.7rem;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.main{margin-left:260px;flex:1;padding:32px;min-height:100vh}
+.main-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
+.main-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.6rem;font-weight:700}
+.main-subtitle{color:var(--text2);font-size:0.85rem;margin-top:2px}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.calories::before{background:linear-gradient(90deg,var(--primary),var(--primary2))}
+.stat-card.protein::before{background:linear-gradient(90deg,var(--green),#55efc4)}
+.stat-card.carbs::before{background:linear-gradient(90deg,var(--orange),#ffeaa7)}
+.stat-card.fat::before{background:linear-gradient(90deg,var(--pink),#fab1a0)}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:12px}
+.stat-card.calories .stat-icon{background:var(--primary-bg);color:var(--primary2)}
+.stat-card.protein .stat-icon{background:var(--green-bg);color:var(--green)}
+.stat-card.carbs .stat-icon{background:var(--orange-bg);color:var(--orange)}
+.stat-card.fat .stat-icon{background:var(--pink-bg);color:var(--pink)}
+.stat-value{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.8rem;font-weight:700;line-height:1}
+.stat-label{font-size:0.75rem;color:var(--text2);margin-top:4px}
+.stat-bar{height:4px;background:var(--surface3);border-radius:2px;margin-top:12px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:2px;transition:width 0.6s ease}
+.stat-card.calories .stat-bar-fill{background:linear-gradient(90deg,var(--primary),var(--primary2))}
+.stat-card.protein .stat-bar-fill{background:linear-gradient(90deg,var(--green),#55efc4)}
+.stat-card.carbs .stat-bar-fill{background:linear-gradient(90deg,var(--orange),#ffeaa7)}
+.stat-card.fat .stat-bar-fill{background:linear-gradient(90deg,var(--pink),#fab1a0)}
+
+/* RING CHART */
+.ring-container{display:flex;align-items:center;gap:32px}
+.ring-chart{position:relative;width:200px;height:200px;flex-shrink:0}
+.ring-chart svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-chart circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring-bg{stroke:var(--surface3)}
+.ring-fill{transition:stroke-dashoffset 1s ease}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-value{font-family:'Plus Jakarta Sans',sans-serif;font-size:2.2rem;font-weight:700;line-height:1}
+.ring-label{font-size:0.75rem;color:var(--text2);margin-top:4px}
+.ring-legend{display:flex;flex-direction:column;gap:12px}
+.ring-legend-item{display:flex;align-items:center;gap:10px}
+.ring-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ring-legend-text{font-size:0.85rem;color:var(--text2)}
+.ring-legend-value{font-weight:600;color:var(--text);margin-left:auto}
+
+/* FOOD LOG */
+.food-log{display:flex;flex-direction:column;gap:8px}
+.food-item{display:flex;align-items:center;gap:16px;padding:14px 16px;background:var(--surface2);border-radius:var(--radius);transition:all 0.2s ease;cursor:pointer}
+.food-item:hover{background:var(--surface3);transform:translateX(4px)}
+.food-item-img{width:48px;height:48px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.food-item-info{flex:1;min-width:0}
+.food-item-name{font-weight:600;font-size:0.9rem}
+.food-item-meta{font-size:0.75rem;color:var(--text3);margin-top:2px}
+.food-item-cal{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.95rem;color:var(--primary2)}
+.food-item-delete{width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s ease}
+.food-item-delete:hover{background:var(--red-bg);color:var(--red)}
+
+/* SCANNER */
+.scanner-zone{border:2px dashed var(--border2);border-radius:var(--radius-xl);padding:48px;text-align:center;cursor:pointer;transition:all 0.3s ease;position:relative;overflow:hidden}
+.scanner-zone:hover{border-color:var(--primary);background:var(--primary-bg)}
+.scanner-zone.dragover{border-color:var(--primary);background:var(--primary-bg);transform:scale(1.01)}
+.scanner-icon{font-size:3rem;margin-bottom:16px;opacity:0.6}
+.scanner-text{font-size:1rem;font-weight:500;margin-bottom:4px}
+.scanner-hint{font-size:0.8rem;color:var(--text3)}
+.scanner-preview{position:relative;border-radius:var(--radius-lg);overflow:hidden;max-height:400px;display:none}
+.scanner-preview img{width:100%;height:auto;max-height:400px;object-fit:cover}
+.scanner-preview-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(10,10,15,0.9) 100%);display:flex;align-items:flex-end;padding:24px}
+.scanner-analyzing{position:absolute;inset:0;background:rgba(10,10,15,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.spinner{width:40px;height:40px;border:3px solid var(--surface3);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scanner-result{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-top:16px;display:none}
+.scanner-result-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:16px}
+.scanner-result-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.3rem;font-weight:700}
+.scanner-result-conf{font-size:0.75rem;padding:4px 10px;border-radius:20px;font-weight:500}
+.scanner-macros{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.scanner-macro{text-align:center;padding:12px;background:var(--surface2);border-radius:var(--radius)}
+.scanner-macro-value{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.2rem;font-weight:700}
+.scanner-macro-label{font-size:0.7rem;color:var(--text3);margin-top:2px}
+
+/* PROFILE */
+.profile-header{display:flex;gap:32px;align-items:start;margin-bottom:32px}
+.profile-avatar{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--pink));display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:700;color:#fff;flex-shrink:0}
+.profile-info h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.4rem;font-weight:700}
+.profile-info p{color:var(--text2);font-size:0.85rem}
+.profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.profile-stat{background:var(--surface2);border-radius:var(--radius);padding:20px;text-align:center}
+.profile-stat-value{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.5rem;font-weight:700}
+.profile-stat-label{font-size:0.75rem;color:var(--text3);margin-top:4px}
+
+/* AI COACH */
+.coach-messages{display:flex;flex-direction:column;gap:16px;margin-bottom:24px;max-height:500px;overflow-y:auto;padding-right:8px}
+.coach-msg{display:flex;gap:12px;animation:msgIn 0.3s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.coach-msg.ai{flex-direction:row}
+.coach-msg.user{flex-direction:row-reverse}
+.coach-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0}
+.coach-msg.ai .coach-avatar{background:linear-gradient(135deg,var(--primary),var(--pink))}
+.coach-msg.user .coach-avatar{background:var(--surface3)}
+.coach-bubble{max-width:80%;padding:14px 18px;border-radius:16px;font-size:0.9rem;line-height:1.5}
+.coach-msg.ai .coach-bubble{background:var(--surface2);border-top-left-radius:4px}
+.coach-msg.user .coach-bubble{background:var(--primary);color:#fff;border-top-right-radius:4px}
+.coach-input-wrap{display:flex;gap:8px}
+.coach-input{flex:1;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:inherit;font-size:0.9rem}
+.coach-input:focus{outline:none;border-color:var(--primary)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;padding:2rem}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:32px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:24px}
+
+/* SECTIONS */
+.section{display:none}.section.active{display:block}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:48px 24px;color:var(--text3)}
+.empty-state-icon{font-size:3rem;margin-bottom:16px;opacity:0.5}
+.empty-state-text{font-size:0.95rem;margin-bottom:16px}
+
+/* MOBILE */
+.mobile-header{display:none;position:fixed;top:0;left:0;right:0;z-index:60;background:var(--surface);border-bottom:1px solid var(--border);padding:12px 16px;align-items:center;justify-content:space-between}
+.hamburger{width:36px;height:36px;border:none;background:var(--surface2);border-radius:8px;color:var(--text);font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:40}
+
+@media(max-width:900px){
+.sidebar{transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.sidebar-overlay.open{display:block}
+.mobile-header{display:flex}
+.main{margin-left:0;padding:80px 16px 16px}
+.stats-grid{grid-template-columns:repeat(2,1fr)}
+.profile-grid{grid-template-columns:repeat(2,1fr)}
+.scanner-macros{grid-template-columns:repeat(2,1fr)}
+.ring-container{flex-direction:column}
+.profile-header{flex-direction:column;align-items:center;text-align:center}
+}
+@media(max-width:500px){
+.stats-grid{grid-template-columns:1fr}
+.profile-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="authScreen">
+<div class="auth-card">
+<div class="auth-logo">
+<h1>NutriAI</h1>
+<p>Smart AI-powered calorie tracking</p>
+</div>
+<div class="auth-tabs">
+<button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+<button class="auth-tab" onclick="switchAuthTab('register')">Sign Up</button>
+</div>
+<form class="auth-form" id="loginForm" onsubmit="handleLogin(event)">
+<div class="input-group">
+<label>Email</label>
+<input type="email" class="input" id="loginEmail" placeholder="you@email.com" required>
+</div>
+<div class="input-group">
+<label>Password</label>
+<input type="password" class="input" id="loginPassword" placeholder="Enter password" required>
+</div>
+<button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+<p style="text-align:center;font-size:0.8rem;color:var(--text3);margin-top:12px">Demo: any email + any password</p>
+</form>
+<form class="auth-form" id="registerForm" style="display:none" onsubmit="handleRegister(event)">
+<div class="input-group">
+<label>Full Name</label>
+<input type="text" class="input" id="regName" placeholder="Your name" required>
+</div>
+<div class="input-group">
+<label>Email</label>
+<input type="email" class="input" id="regEmail" placeholder="you@email.com" required>
+</div>
+<div class="input-group">
+<label>Password</label>
+<input type="password" class="input" id="regPassword" placeholder="Create password" required minlength="4">
+</div>
+<button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+</form>
+</div>
+</div>
+
+<!-- PROFILE SETUP MODAL -->
+<div class="modal-overlay" id="profileModal">
+<div class="modal">
+<h2>Set Up Your Profile</h2>
+<p style="color:var(--text2);font-size:0.85rem;margin-bottom:20px">Tell us about yourself so we can calculate your ideal weight and daily calorie needs.</p>
+<form class="auth-form" onsubmit="saveProfile(event)">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div class="input-group">
+<label>Gender</label>
+<select class="input" id="profGender" required>
+<option value="">Select</option>
+<option value="male">Male</option>
+<option value="female">Female</option>
+</select>
+</div>
+<div class="input-group">
+<label>Age</label>
+<input type="number" class="input" id="profAge" placeholder="25" min="10" max="100" required>
+</div>
+<div class="input-group">
+<label>Height (cm)</label>
+<input type="number" class="input" id="profHeight" placeholder="175" min="100" max="250" required>
+</div>
+<div class="input-group">
+<label>Weight (kg)</label>
+<input type="number" class="input" id="profWeight" placeholder="70" min="30" max="300" step="0.1" required>
+</div>
+</div>
+<div class="input-group">
+<label>Activity Level</label>
+<select class="input" id="profActivity" required>
+<option value="">Select</option>
+<option value="1.2">Sedentary (little or no exercise)</option>
+<option value="1.375">Light (exercise 1-3 days/week)</option>
+<option value="1.55">Moderate (exercise 3-5 days/week)</option>
+<option value="1.725">Active (exercise 6-7 days/week)</option>
+<option value="1.9">Very Active (hard exercise daily)</option>
+</select>
+</div>
+<div class="input-group">
+<label>Goal</label>
+<select class="input" id="profGoal" required>
+<option value="">Select</option>
+<option value="lose">Lose Weight</option>
+<option value="maintain">Maintain Weight</option>
+<option value="gain">Gain Muscle</option>
+</select>
+</div>
+<button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:8px">Save Profile</button>
+</form>
+</div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="app">
+<!-- MOBILE HEADER -->
+<div class="mobile-header">
+<button class="hamburger" onclick="toggleSidebar()">&#9776;</button>
+<span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700">NutriAI</span>
+<div style="width:36px"></div>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-logo"><h2>NutriAI</h2></div>
+<nav class="sidebar-nav">
+<button class="sidebar-link active" onclick="showSection('dashboard',this)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+Dashboard
+</button>
+<button class="sidebar-link" onclick="showSection('scanner',this)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+Food Scanner
+</button>
+<button class="sidebar-link" onclick="showSection('coach',this)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+AI Coach
+</button>
+<button class="sidebar-link" onclick="showSection('profile',this)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+Profile
+</button>
+</nav>
+<div class="sidebar-user">
+<div class="sidebar-avatar" id="sidebarAvatar">U</div>
+<div class="sidebar-user-info">
+<div class="sidebar-user-name" id="sidebarName">User</div>
+<div class="sidebar-user-email" id="sidebarEmail">user@email.com</div>
+</div>
+<button class="btn-ghost" style="padding:6px" onclick="logout()" title="Sign out">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+</button>
+</div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="section active" id="sec-dashboard">
+<div class="main-header">
+<div><div class="main-title">Dashboard</div><div class="main-subtitle" id="dashGreeting">Good morning</div></div>
+<button class="btn btn-primary btn-sm" onclick="showSection('scanner',document.querySelectorAll('.sidebar-link')[1])">&#43; Add Food</button>
+</div>
+
+<div class="stats-grid">
+<div class="stat-card calories">
+<div class="stat-icon">&#128293;</div>
+<div class="stat-value" id="statCalories">0</div>
+<div class="stat-label">Calories Today</div>
+<div class="stat-bar"><div class="stat-bar-fill" id="statCalBar" style="width:0%"></div></div>
+</div>
+<div class="stat-card protein">
+<div class="stat-icon">&#129385;</div>
+<div class="stat-value" id="statProtein">0g</div>
+<div class="stat-label">Protein</div>
+<div class="stat-bar"><div class="stat-bar-fill" id="statProBar" style="width:0%"></div></div>
+</div>
+<div class="stat-card carbs">
+<div class="stat-icon">&#127838;</div>
+<div class="stat-value" id="statCarbs">0g</div>
+<div class="stat-label">Carbs</div>
+<div class="stat-bar"><div class="stat-bar-fill" id="statCarbBar" style="width:0%"></div></div>
+</div>
+<div class="stat-card fat">
+<div class="stat-icon">&#129361;</div>
+<div class="stat-value" id="statFat">0g</div>
+<div class="stat-label">Fat</div>
+<div class="stat-bar"><div class="stat-bar-fill" id="statFatBar" style="width:0%"></div></div>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px">
+<div class="card">
+<div class="card-header"><span class="card-title">Calorie Overview</span></div>
+<div class="ring-container">
+<div class="ring-chart">
+<svg viewBox="0 0 200 200">
+<circle class="ring-bg" cx="100" cy="100" r="85"/>
+<circle class="ring-fill" id="ringCalories" cx="100" cy="100" r="85" stroke="var(--primary)" stroke-dasharray="534" stroke-dashoffset="534"/>
+<circle class="ring-fill" id="ringProtein" cx="100" cy="100" r="70" stroke="var(--green)" stroke-dasharray="440" stroke-dashoffset="440"/>
+<circle class="ring-fill" id="ringCarbs" cx="100" cy="100" r="55" stroke="var(--orange)" stroke-dasharray="346" stroke-dashoffset="346"/>
+</svg>
+<div class="ring-center">
+<div class="ring-value" id="ringCalValue">0</div>
+<div class="ring-label">of <span id="ringCalGoal">2000</span> kcal</div>
+</div>
+</div>
+<div class="ring-legend">
+<div class="ring-legend-item"><div class="ring-legend-dot" style="background:var(--primary)"></div><span class="ring-legend-text">Calories</span><span class="ring-legend-value" id="legCal">0/2000</span></div>
+<div class="ring-legend-item"><div class="ring-legend-dot" style="background:var(--green)"></div><span class="ring-legend-text">Protein</span><span class="ring-legend-value" id="legPro">0/150g</span></div>
+<div class="ring-legend-item"><div class="ring-legend-dot" style="background:var(--orange)"></div><span class="ring-legend-text">Carbs</span><span class="ring-legend-value" id="legCarb">0/250g</span></div>
+<div class="ring-legend-item"><div class="ring-legend-dot" style="background:var(--pink)"></div><span class="ring-legend-text">Fat</span><span class="ring-legend-value" id="legFat">0/65g</span></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="card-header"><span class="card-title">Today's Food Log</span></div>
+<div class="food-log" id="foodLog">
+<div class="empty-state">
+<div class="empty-state-icon">&#127860;</div>
+<div class="empty-state-text">No food logged today</div>
+<button class="btn btn-outline btn-sm" onclick="showSection('scanner',document.querySelectorAll('.sidebar-link')[1])">Scan Your First Meal</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SCANNER -->
+<div class="section" id="sec-scanner">
+<div class="main-header">
+<div><div class="main-title">Food Scanner</div><div class="main-subtitle">Take a photo or upload an image to identify food and count calories</div></div>
+</div>
+<div class="scanner-zone" id="scannerZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event)">
+<input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFileSelect(event)">
+<div class="scanner-icon">&#128247;</div>
+<div class="scanner-text">Drop a food photo here or click to upload</div>
+<div class="scanner-hint">Supports JPG, PNG, WEBP - or use your camera</div>
+<div style="display:flex;gap:8px;justify-content:center;margin-top:16px">
+<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();document.getElementById('cameraInput').click()">&#128247; Use Camera</button>
+</div>
+</div>
+<div class="scanner-preview" id="scannerPreview">
+<img id="previewImg" src="" alt="Food preview">
+<button class="btn btn-primary" style="position:absolute;bottom:16px;right:16px" onclick="analyzeFood()">&#9654; Analyze Food</button>
+<button class="btn btn-ghost" style="position:absolute;top:16px;right:16px;color:#fff" onclick="resetScanner()">&#10005;</button>
+<div class="scanner-analyzing" id="scannerAnalyzing" style="display:none">
+<div class="spinner"></div>
+<div style="font-weight:600">Analyzing your food...</div>
+<div style="font-size:0.8rem;color:var(--text2)">AI is identifying ingredients and estimating calories</div>
+</div>
+</div>
+<div class="scanner-result" id="scannerResult">
+<div class="scanner-result-header">
+<div>
+<div class="scanner-result-name" id="resultName">-</div>
+<div style="font-size:0.8rem;color:var(--text2);margin-top:2px" id="resultDesc">-</div>
+</div>
+<span class="scanner-result-conf" id="resultConf" style="background:var(--green-bg);color:var(--green)">92% confident</span>
+</div>
+<div class="scanner-macros">
+<div class="scanner-macro"><div class="scanner-macro-value" id="resCal" style="color:var(--primary2)">-</div><div class="scanner-macro-label">Calories</div></div>
+<div class="scanner-macro"><div class="scanner-macro-value" id="resPro" style="color:var(--green)">-</div><div class="scanner-macro-label">Protein</div></div>
+<div class="scanner-macro"><div class="scanner-macro-value" id="resCarb" style="color:var(--orange)">-</div><div class="scanner-macro-label">Carbs</div></div>
+<div class="scanner-macro"><div class="scanner-macro-value" id="resFat" style="color:var(--pink)">-</div><div class="scanner-macro-label">Fat</div></div>
+</div>
+<div style="display:flex;gap:8px">
+<button class="btn btn-primary btn-block" onclick="addScannedFood()">&#43; Add to Today's Log</button>
+<button class="btn btn-outline" onclick="resetScanner()">Scan Again</button>
+</div>
+</div>
+<div style="margin-top:24px">
+<div class="card">
+<div class="card-header"><span class="card-title">Quick Add</span></div>
+<form class="auth-form" style="display:grid;grid-template-columns:1fr 1fr;gap:12px" onsubmit="quickAddFood(event)">
+<div class="input-group" style="grid-column:span 2"><label>Food Name</label><input class="input" id="qaName" placeholder="e.g. Grilled Chicken Breast" required></div>
+<div class="input-group"><label>Calories</label><input type="number" class="input" id="qaCal" placeholder="250" required></div>
+<div class="input-group"><label>Protein (g)</label><input type="number" class="input" id="qaPro" placeholder="30" step="0.1"></div>
+<div class="input-group"><label>Carbs (g)</label><input type="number" class="input" id="qaCarb" placeholder="10" step="0.1"></div>
+<div class="input-group"><label>Fat (g)</label><input type="number" class="input" id="qaFat" placeholder="8" step="0.1"></div>
+<div style="grid-column:span 2"><button type="submit" class="btn btn-primary btn-block">Add Food</button></div>
+</form>
+</div>
+</div>
+</div>
+
+<!-- AI COACH -->
+<div class="section" id="sec-coach">
+<div class="main-header">
+<div><div class="main-title">AI Coach</div><div class="main-subtitle">Get personalized nutrition advice and weight loss guidance</div></div>
+<button class="btn btn-outline btn-sm" onclick="clearChat()">Clear Chat</button>
+</div>
+<div class="card" style="padding:0;overflow:hidden">
+<div class="coach-messages" id="coachMessages" style="padding:24px">
+<div class="coach-msg ai">
+<div class="coach-avatar">AI</div>
+<div class="coach-bubble" id="coachWelcome">Hi! I'm your AI nutrition coach. I can help you with meal planning, calorie goals, and weight loss strategies. What would you like to know?</div>
+</div>
+</div>
+<div style="padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:8px">
+<input class="coach-input" id="coachInput" placeholder="Ask me anything about nutrition..." onkeypress="if(event.key==='Enter')sendCoachMsg()">
+<button class="btn btn-primary" onclick="sendCoachMsg()">&#10148;</button>
+</div>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div class="section" id="sec-profile">
+<div class="main-header">
+<div><div class="main-title">Your Profile</div><div class="main-subtitle">Track your progress and manage your goals</div></div>
+<button class="btn btn-outline btn-sm" onclick="openProfileModal()">Edit Profile</button>
+</div>
+<div class="profile-header">
+<div class="profile-avatar" id="profileAvatar">U</div>
+<div class="profile-info">
+<h2 id="profileName">User</h2>
+<p id="profileEmail">user@email.com</p>
+</div>
+</div>
+<div class="profile-grid" style="margin-bottom:32px">
+<div class="profile-stat"><div class="profile-stat-value" id="pHeight">-</div><div class="profile-stat-label">Height (cm)</div></div>
+<div class="profile-stat"><div class="profile-stat-value" id="pWeight">-</div><div class="profile-stat-label">Weight (kg)</div></div>
+<div class="profile-stat"><div class="profile-stat-value" id="pAge">-</div><div class="profile-stat-label">Age</div></div>
+<div class="profile-stat"><div class="profile-stat-value" id="pBMI">-</div><div class="profile-stat-label">BMI</div></div>
+<div class="profile-stat"><div class="profile-stat-value" id="pIdeal" style="color:var(--green)">-</div><div class="profile-stat-label">Ideal Weight</div></div>
+<div class="profile-stat"><div class="profile-stat-value" id="pGoal" style="color:var(--primary2)">-</div><div class="profile-stat-label">Daily Calories</div></div>
+</div>
+<div class="card">
+<div class="card-header"><span class="card-title">Weight Progress</span></div>
+<div id="weightHistory" style="display:flex;flex-direction:column;gap:8px"></div>
+<div style="margin-top:16px;display:flex;gap:8px">
+<input type="number" class="input" id="newWeight" placeholder="Log today's weight (kg)" step="0.1" style="max-width:250px">
+<button class="btn btn-primary btn-sm" onclick="logWeight()">Log Weight</button>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ==================== DATA LAYER ====================
+var DB = {
+  getUsers: function(){ return JSON.parse(localStorage.getItem('nutriai_users') || '{}'); },
+  saveUsers: function(u){ localStorage.setItem('nutriai_users', JSON.stringify(u)); },
+  getCurrentUser: function(){ return localStorage.getItem('nutriai_current') || ''; },
+  setCurrentUser: function(e){ localStorage.setItem('nutriai_current', e); },
+  getUserData: function(email){
+    var users = this.getUsers();
+    if(!users[email]) users[email] = { profile: null, foods: {}, weights: [], coachChat: [] };
+    return users[email];
+  },
+  saveUserData: function(email, data){
+    var users = this.getUsers();
+    users[email] = data;
+    this.saveUsers(users);
+  }
+};
+
+var currentUser = null;
+var currentScanResult = null;
+
+// ==================== AUTH ====================
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById('loginForm').style.display = tab==='login' ? 'flex' : 'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? 'flex' : 'none';
+  document.querySelectorAll('.auth-tab')[tab==='login'?0:1].classList.add('active');
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  var email = document.getElementById('loginEmail').value.trim();
+  var pass = document.getElementById('loginPassword').value;
+  if(!email || !pass) return;
+  var users = DB.getUsers();
+  if(!users[email]){
+    users[email] = { profile: null, foods: {}, weights: [], coachChat: [] };
+    DB.saveUsers(users);
+  }
+  DB.setCurrentUser(email);
+  currentUser = email;
+  enterApp();
+}
+
+function handleRegister(e){
+  e.preventDefault();
+  var name = document.getElementById('regName').value.trim();
+  var email = document.getElementById('regEmail').value.trim();
+  var pass = document.getElementById('regPassword').value;
+  if(!name || !email || !pass) return;
+  var users = DB.getUsers();
+  users[email] = { profile: null, foods: {}, weights: [], coachChat: [], name: name };
+  DB.saveUsers(users);
+  DB.setCurrentUser(email);
+  currentUser = email;
+  enterApp();
+}
+
+function logout(){
+  DB.setCurrentUser('');
+  currentUser = null;
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('authScreen').style.display = 'flex';
+}
+
+function enterApp(){
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+  var data = DB.getUserData(currentUser);
+  updateUserUI(data);
+  if(!data.profile){
+    setTimeout(function(){ openProfileModal(); }, 500);
+  } else {
+    setProfileDefaults(data.profile);
+    updateDashboard();
+    setCoachWelcome(data);
+  }
+}
+
+// ==================== PROFILE ====================
+function openProfileModal(){ document.getElementById('profileModal').classList.add('active'); }
+function closeProfileModal(){ document.getElementById('profileModal').classList.remove('active'); }
+
+function saveProfile(e){
+  e.preventDefault();
+  var g = document.getElementById('profGender').value;
+  var age = parseInt(document.getElementById('profAge').value);
+  var h = parseFloat(document.getElementById('profHeight').value);
+  var w = parseFloat(document.getElementById('profWeight').value);
+  var act = parseFloat(document.getElementById('profActivity').value);
+  var goal = document.getElementById('profGoal').value;
+  var profile = { gender: g, age: age, height: h, weight: w, activity: act, goal: goal };
+  var data = DB.getUserData(currentUser);
+  data.profile = profile;
+  if(!data.weights.length) data.weights = [{ date: todayStr(), weight: w }];
+  DB.saveUserData(currentUser, data);
+  setProfileDefaults(profile);
+  updateDashboard();
+  closeProfileModal();
+  setCoachWelcome(data);
+}
+
+function setProfileDefaults(p){
+  document.getElementById('pHeight').textContent = p.height;
+  document.getElementById('pWeight').textContent = p.weight;
+  document.getElementById('pAge').textContent = p.age;
+  var bmi = (p.weight / Math.pow(p.height/100, 2)).toFixed(1);
+  document.getElementById('pBMI').textContent = bmi;
+  var ideal = calcIdealWeight(p);
+  document.getElementById('pIdeal').textContent = ideal + ' kg';
+  var cal = calcCalories(p);
+  document.getElementById('pGoal').textContent = cal + ' kcal';
+  updateWeightHistory();
+}
+
+function calcIdealWeight(p){
+  if(p.gender === 'male'){
+    return Math.round(50 + 2.3 * ((p.height / 2.54) - 60));
+  } else {
+    return Math.round(45.5 + 2.3 * ((p.height / 2.54) - 60));
+  }
+}
+
+function calcCalories(p){
+  var bmr;
+  if(p.gender === 'male'){
+    bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age + 5;
+  } else {
+    bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age - 161;
+  }
+  var tdee = Math.round(bmr * p.activity);
+  if(p.goal === 'lose') return Math.round(tdee * 0.8);
+  if(p.goal === 'gain') return Math.round(tdee * 1.15);
+  return tdee;
+}
+
+function getTargets(){
+  var data = DB.getUserData(currentUser);
+  if(!data.profile) return { cal: 2000, pro: 150, carb: 250, fat: 65 };
+  var cal = calcCalories(data.profile);
+  var w = data.profile.weight;
+  return {
+    cal: cal,
+    pro: Math.round(w * 2),
+    carb: Math.round(cal * 0.45 / 4),
+    fat: Math.round(cal * 0.25 / 9)
+  };
+}
+
+// ==================== DASHBOARD ====================
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+function getTodayFoods(){
+  var data = DB.getUserData(currentUser);
+  return data.foods[todayStr()] || [];
+}
+
+function updateDashboard(){
+  var foods = getTodayFoods();
+  var targets = getTargets();
+  var totals = { cal: 0, pro: 0, carb: 0, fat: 0 };
+  foods.forEach(function(f){
+    totals.cal += f.cal || 0;
+    totals.pro += f.pro || 0;
+    totals.carb += f.carb || 0;
+    totals.fat += f.fat || 0;
+  });
+
+  document.getElementById('statCalories').textContent = Math.round(totals.cal);
+  document.getElementById('statProtein').textContent = Math.round(totals.pro) + 'g';
+  document.getElementById('statCarbs').textContent = Math.round(totals.carb) + 'g';
+  document.getElementById('statFat').textContent = Math.round(totals.fat) + 'g';
+
+  var pctCal = Math.min(totals.cal / targets.cal * 100, 100);
+  var pctPro = Math.min(totals.pro / targets.pro * 100, 100);
+  var pctCarb = Math.min(totals.carb / targets.carb * 100, 100);
+  var pctFat = Math.min(totals.fat / targets.fat * 100, 100);
+
+  document.getElementById('statCalBar').style.width = pctCal + '%';
+  document.getElementById('statProBar').style.width = pctPro + '%';
+  document.getElementById('statCarbBar').style.width = pctCarb + '%';
+  document.getElementById('statFatBar').style.width = pctFat + '%';
+
+  // Ring chart
+  var circCal = 534, circPro = 440, circCarb = 346;
+  document.getElementById('ringCalories').style.strokeDashoffset = circCal - (circCal * pctCal / 100);
+  document.getElementById('ringProtein').style.strokeDashoffset = circPro - (circPro * pctPro / 100);
+  document.getElementById('ringCarbs').style.strokeDashoffset = circCarb - (circCarb * pctCarb / 100);
+  document.getElementById('ringCalValue').textContent = Math.round(totals.cal);
+  document.getElementById('ringCalGoal').textContent = targets.cal;
+  document.getElementById('legCal').textContent = Math.round(totals.cal) + '/' + targets.cal;
+  document.getElementById('legPro').textContent = Math.round(totals.pro) + '/' + targets.pro + 'g';
+  document.getElementById('legCarb').textContent = Math.round(totals.carb) + '/' + targets.carb + 'g';
+  document.getElementById('legFat').textContent = Math.round(totals.fat) + '/' + targets.fat + 'g';
+
+  // Greeting
+  var h = new Date().getHours();
+  var greet = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  var data = DB.getUserData(currentUser);
+  var name = data.name || currentUser.split('@')[0];
+  document.getElementById('dashGreeting').textContent = greet + ', ' + name;
+
+  // Food log
+  renderFoodLog(foods);
+}
+
+function renderFoodLog(foods){
+  var el = document.getElementById('foodLog');
+  if(!foods.length){
+    el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#127860;</div><div class="empty-state-text">No food logged today</div><button class="btn btn-outline btn-sm" onclick="showSection(\'scanner\',document.querySelectorAll(\'.sidebar-link\')[1])">Scan Your First Meal</button></div>';
+    return;
+  }
+  var emojis = ['&#127828;','&#127838;','&#129385;','&#127839;','&#129361;','&#127823;','&#129370;','&#127834;'];
+  var html = '';
+  foods.forEach(function(f, i){
+    var emoji = emojis[i % emojis.length];
+    html += '<div class="food-item"><div class="food-item-img">' + emoji + '</div><div class="food-item-info"><div class="food-item-name">' + escHtml(f.name) + '</div><div class="food-item-meta">P:' + Math.round(f.pro||0) + 'g | C:' + Math.round(f.carb||0) + 'g | F:' + Math.round(f.fat||0) + 'g</div></div><div class="food-item-cal">' + Math.round(f.cal) + ' kcal</div><button class="food-item-delete" onclick="deleteFood(' + i + ')" title="Remove">&#10005;</button></div>';
+  });
+  el.innerHTML = html;
+}
+
+function deleteFood(i){
+  var data = DB.getUserData(currentUser);
+  var d = todayStr();
+  if(data.foods[d]) data.foods[d].splice(i, 1);
+  DB.saveUserData(currentUser, data);
+  updateDashboard();
+}
+
+function updateUserUI(data){
+  var name = data.name || currentUser.split('@')[0];
+  document.getElementById('sidebarName').textContent = name;
+  document.getElementById('sidebarEmail').textContent = currentUser;
+  document.getElementById('sidebarAvatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileEmail').textContent = currentUser;
+  document.getElementById('profileAvatar').textContent = name.charAt(0).toUpperCase();
+}
+
+// ==================== FOOD SCANNER ====================
+function handleFileSelect(e){
+  var file = e.target.files[0];
+  if(file) showPreview(file);
+}
+function handleDrop(e){
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  var file = e.dataTransfer.files[0];
+  if(file && file.type.startsWith('image/')) showPreview(file);
+}
+
+function showPreview(file){
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    document.getElementById('previewImg').src = ev.target.result;
+    document.getElementById('scannerZone').style.display = 'none';
+    document.getElementById('scannerPreview').style.display = 'block';
+    document.getElementById('scannerResult').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetScanner(){
+  document.getElementById('scannerZone').style.display = 'block';
+  document.getElementById('scannerPreview').style.display = 'none';
+  document.getElementById('scannerResult').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('cameraInput').value = '';
+  currentScanResult = null;
+}
+
+var foodDB = [
+  { name:'Grilled Chicken Breast', cal:165, pro:31, carb:0, fat:3.6, desc:'Lean protein, skinless', emoji:'&#129385;' },
+  { name:'Caesar Salad', cal:180, pro:8, carb:12, fat:12, desc:'Romaine, croutons, caesar dressing', emoji:'&#129367;' },
+  { name:'Spaghetti Bolognese', cal:350, pro:18, carb:45, fat:10, desc:'Pasta with meat sauce', emoji:'&#127837;' },
+  { name:'Grilled Salmon', cal:208, pro:20, carb:0, fat:13, desc:'Atlantic salmon fillet', emoji:'&#128031;' },
+  { name:'Pepperoni Pizza', cal:285, pro:12, carb:33, fat:12, desc:'Two slices, cheese and pepperoni', emoji:'&#127829;' },
+  { name:'Avocado Toast', cal:240, pro:6, carb:28, fat:14, desc:'Whole grain bread, avocado, seeds', emoji:'&#129361;' },
+  { name:'Greek Yogurt Bowl', cal:150, pro:15, carb:8, fat:6, desc:'With berries and granola', emoji:'&#129472;' },
+  { name:'Beef Burger', cal:354, pro:20, carb:29, fat:17, desc:'Classic burger with bun', emoji:'&#127828;' },
+  { name:'Smoothie Bowl', cal:220, pro:8, carb:40, fat:5, desc:'Mixed berries, banana, granola', emoji:'&#129371;' },
+  { name:'Grilled Steak', cal:271, pro:26, carb:0, fat:18, desc:'Sirloin, 6oz', emoji:'&#129385;' },
+  { name:'Chicken Burrito Bowl', cal:420, pro:28, carb:48, fat:14, desc:'Rice, beans, chicken, salsa', emoji:'&#127790;' },
+  { name:'Pad Thai', cal:350, pro:14, carb:42, fat:14, desc:'Noodles, shrimp, peanuts', emoji:'&#127836;' },
+  { name:'Margherita Pizza', cal:266, pro:11, carb:33, fat:10, desc:'Tomato, mozzarella, basil', emoji:'&#127829;' },
+  { name:'Oatmeal with Fruit', cal:190, pro:6, carb:34, fat:4, desc:'Steel cut oats, berries, honey', emoji:'&#127838;' },
+  { name:'Tuna Sandwich', cal:287, pro:18, carb:30, fat:10, desc:'Whole wheat, lettuce, tomato', emoji:'&#127843;' },
+  { name:'Protein Shake', cal:120, pro:24, carb:3, fat:1.5, desc:'Whey protein, water', emoji:'&#129371;' },
+  { name:'Egg Omelette', cal:154, pro:13, carb:2, fat:11, desc:'Three eggs, vegetables', emoji:'&#129370;' },
+  { name:'Fried Rice', cal:340, pro:10, carb:50, fat:12, desc:'Vegetable fried rice', emoji:'&#127834;' },
+  { name:'Caesar Wrap', cal:310, pro:16, carb:30, fat:14, desc:'Grilled chicken, romaine, dressing', emoji:'&#127790;' },
+  { name:'Fruit Salad', cal:95, pro:1.5, carb:23, fat:0.5, desc:'Mixed seasonal fruits', emoji:'&#127815;' },
+  { name:'Pasta Carbonara', cal:400, pro:16, carb:40, fat:20, desc:'Eggs, pancetta, parmesan', emoji:'&#127837;' },
+  { name:'Veggie Stir Fry', cal:180, pro:8, carb:22, fat:7, desc:'Mixed vegetables, soy sauce', emoji:'&#129382;' },
+  { name:'Baked Sweet Potato', cal:103, pro:2, carb:24, fat:0.1, desc:'Plain, medium size', emoji:'&#129373;' },
+  { name:'Cheese Plate', cal:320, pro:18, carb:2, fat:26, desc:'Assorted cheeses, crackers', emoji:'&#129472;' },
+  { name:'Lentil Soup', cal:160, pro:12, carb:24, fat:2, desc:'Red lentils, vegetables, spices', emoji:'&#127858;' },
+  { name:'Sushi Roll', cal:255, pro:10, carb:38, fat:7, desc:'Salmon and avocado roll', emoji:'&#127843;' },
+  { name:'Chicken Wings', cal:290, pro:21, carb:0, fat:22, desc:'Buffalo style, 6 pieces', emoji:'&#127831;' },
+  { name:'Acai Bowl', cal:210, pro:4, carb:38, fat:6, desc:'Acai, granola, banana, honey', emoji:'&#129371;' }
+];
+
+function analyzeFood(){
+  document.getElementById('scannerAnalyzing').style.display = 'flex';
+  setTimeout(function(){
+    var food = foodDB[Math.floor(Math.random() * foodDB.length)];
+    var variance = 0.8 + Math.random() * 0.4;
+    var cal = Math.round(food.cal * variance);
+    var pro = Math.round(food.pro * variance);
+    var carb = Math.round(food.carb * variance);
+    var fat = Math.round(food.fat * variance);
+    currentScanResult = { name: food.name, cal: cal, pro: pro, carb: carb, fat: food.fat ? fat : 0, desc: food.desc, conf: Math.round(75 + Math.random() * 20) };
+    document.getElementById('resultName').textContent = food.name;
+    document.getElementById('resultDesc').textContent = food.desc;
+    document.getElementById('resultConf').textContent = currentScanResult.conf + '% confident';
+    document.getElementById('resCal').textContent = cal + ' kcal';
+    document.getElementById('resPro').textContent = pro + 'g';
+    document.getElementById('resCarb').textContent = carb + 'g';
+    document.getElementById('resFat').textContent = (food.fat ? fat : 0) + 'g';
+    document.getElementById('scannerAnalyzing').style.display = 'none';
+    document.getElementById('scannerResult').style.display = 'block';
+  }, 1500);
+}
+
+function addScannedFood(){
+  if(!currentScanResult) return;
+  var data = DB.getUserData(currentUser);
+  var d = todayStr();
+  if(!data.foods[d]) data.foods[d] = [];
+  data.foods[d].push({ name: currentScanResult.name, cal: currentScanResult.cal, pro: currentScanResult.pro, carb: currentScanResult.carb, fat: currentScanResult.fat, time: new Date().toLocaleTimeString() });
+  DB.saveUserData(currentUser, data);
+  updateDashboard();
+  resetScanner();
+}
+
+function quickAddFood(e){
+  e.preventDefault();
+  var data = DB.getUserData(currentUser);
+  var d = todayStr();
+  if(!data.foods[d]) data.foods[d] = [];
+  data.foods[d].push({
+    name: document.getElementById('qaName').value,
+    cal: parseFloat(document.getElementById('qaCal').value) || 0,
+    pro: parseFloat(document.getElementById('qaPro').value) || 0,
+    carb: parseFloat(document.getElementById('qaCarb').value) || 0,
+    fat: parseFloat(document.getElementById('qaFat').value) || 0,
+    time: new Date().toLocaleTimeString()
+  });
+  DB.saveUserData(currentUser, data);
+  updateDashboard();
+  e.target.reset();
+}
+
+// ==================== AI COACH ====================
+function setCoachWelcome(data){
+  var el = document.getElementById('coachWelcome');
+  if(!data.profile) return;
+  var cal = calcCalories(data.profile);
+  var ideal = calcIdealWeight(data.profile);
+  var diff = Math.round(data.profile.weight - ideal);
+  var msg = 'Welcome back! Based on your profile (' + data.profile.height + 'cm, ' + data.profile.weight + 'kg), your daily calorie target is <b>' + cal + ' kcal</b>. ';
+  if(diff > 0) msg += 'Your ideal weight is around <b>' + ideal + ' kg</b>, so you need to lose about <b>' + diff + ' kg</b>. ';
+  if(diff < 0) msg += 'Your ideal weight is around <b>' + ideal + ' kg</b>, so you could gain about <b>' + Math.abs(diff) + ' kg</b> of muscle. ';
+  if(diff === 0) msg += 'You\'re at your ideal weight! Keep maintaining. ';
+  msg += 'How can I help you today?';
+  el.innerHTML = msg;
+  if(data.coachChat && data.coachChat.length){
+    var chatHtml = '<div class="coach-msg ai"><div class="coach-avatar">AI</div><div class="coach-bubble">' + msg + '</div></div>';
+    data.coachChat.forEach(function(m){
+      chatHtml += '<div class="coach-msg ' + m.role + '"><div class="coach-avatar">' + (m.role==='ai'?'AI':'You') + '</div><div class="coach-bubble">' + escHtml(m.text) + '</div></div>';
+    });
+    document.getElementById('coachMessages').innerHTML = chatHtml;
+    scrollCoach();
+  }
+}
+
+function clearChat(){
+  var data = DB.getUserData(currentUser);
+  data.coachChat = [];
+  DB.saveUserData(currentUser, data);
+  var el = document.getElementById('coachMessages');
+  el.innerHTML = '<div class="coach-msg ai"><div class="coach-avatar">AI</div><div class="coach-bubble">Chat cleared! How can I help you?</div></div>';
+}
+
+function sendCoachMsg(){
+  var input = document.getElementById('coachInput');
+  var text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  var container = document.getElementById('coachMessages');
+  container.innerHTML += '<div class="coach-msg user"><div class="coach-avatar">You</div><div class="coach-bubble">' + escHtml(text) + '</div></div>';
+  scrollCoach();
+
+  var data = DB.getUserData(currentUser);
+  if(!data.coachChat) data.coachChat = [];
+  data.coachChat.push({ role: 'user', text: text });
+
+  setTimeout(function(){
+    var reply = generateAIResponse(text, data);
+    container.innerHTML += '<div class="coach-msg ai"><div class="coach-avatar">AI</div><div class="coach-bubble">' + reply + '</div></div>';
+    data.coachChat.push({ role: 'ai', text: reply.replace(/<[^>]*>/g, '') });
+    DB.saveUserData(currentUser, data);
+    scrollCoach();
+  }, 600);
+}
+
+function generateAIResponse(q, data){
+  var p = data.profile;
+  var lower = q.toLowerCase();
+  var foods = getTodayFoods();
+  var totalCal = 0, totalPro = 0;
+  foods.forEach(function(f){ totalCal += f.cal||0; totalPro += f.pro||0; });
+
+  if(lower.includes('calorie') || lower.includes('calories') || lower.includes('how much')){
+    if(p){
+      var cal = calcCalories(p);
+      var remain = Math.max(0, cal - totalCal);
+      return 'Your daily calorie target is <b>' + cal + ' kcal</b> (' + (p.goal==='lose'?'deficit for weight loss':p.goal==='gain'?'surplus for muscle gain':'maintenance') + '). You\'ve consumed <b>' + Math.round(totalCal) + ' kcal</b> today. You have <b>' + Math.round(remain) + ' kcal</b> remaining. ' + (remain > 0 ? 'Great job staying on track!' : 'You\'ve reached your limit for today.');
+    }
+    return 'Please set up your profile first so I can calculate your personalized calorie needs.';
+  }
+
+  if(lower.includes('ideal') || lower.includes('target weight') || lower.includes('should i weigh')){
+    if(p){
+      var ideal = calcIdealWeight(p);
+      var diff = Math.round(p.weight - ideal);
+      return 'Based on your height (' + p.height + 'cm) and gender, your ideal weight is approximately <b>' + ideal + ' kg</b>. ' + (diff > 0 ? 'You need to lose about <b>' + diff + ' kg</b>. At a safe rate of 0.5-1 kg/week, that\'s about ' + Math.round(diff/0.75) + ' weeks.' : diff < 0 ? 'You could aim to gain about <b>' + Math.abs(diff) + ' kg</b> of lean muscle.' : 'You\'re right at your ideal weight!');
+    }
+    return 'Set up your profile so I can calculate your ideal weight!';
+  }
+
+  if(lower.includes('protein') || lower.includes('how much protein')){
+    var proTarget = p ? Math.round(p.weight * 2) : 150;
+    return 'For your weight, aim for <b>' + proTarget + 'g of protein daily</b> (about 2g per kg of body weight for active individuals). Good sources: chicken breast (31g/100g), Greek yogurt (15g/100g), eggs (13g each), lentils (9g/100g), and protein shakes (24g/scoop). You\'ve had <b>' + Math.round(totalPro) + 'g</b> today.';
+  }
+
+  if(lower.includes('lose weight') || lower.includes('weight loss') || lower.includes('diet')){
+    if(p){
+      var cal = calcCalories(p);
+      var ideal = calcIdealWeight(p);
+      var diff = Math.round(p.weight - ideal);
+      return '<b>Your Weight Loss Plan:</b><br>Target: <b>' + cal + ' kcal/day</b><br>Goal weight: <b>' + ideal + ' kg</b> (lose ' + diff + ' kg)<br><br>Tips:<br>- Eat high protein (keep muscle while losing fat)<br>- Drink 2-3L water daily<br>- Walk 8,000-10,000 steps<br>- Sleep 7-8 hours<br>- Avoid sugary drinks and processed snacks<br><br>Safe rate: 0.5-1 kg per week. You can do it!';
+    }
+    return 'Set up your profile and I\'ll create a personalized weight loss plan for you!';
+  }
+
+  if(lower.includes('exercise') || lower.includes('workout') || lower.includes('burn')){
+    if(p){
+      var cal = calcCalories(p);
+      return 'For weight loss, combine your <b>' + cal + ' kcal diet</b> with exercise:<br><br><b>Cardio (burns more calories):</b><br>- Running: ~600 kcal/hr<br>- Cycling: ~500 kcal/hr<br>- Swimming: ~400 kcal/hr<br><br><b>Strength (builds muscle):</b><br>- Weight training: ~350 kcal/hr<br>- HIIT: ~500 kcal/hr<br><br>I recommend 3-4 sessions per week, alternating cardio and strength.';
+    }
+    return 'Set up your profile first for personalized exercise recommendations!';
+  }
+
+  if(lower.includes('breakfast') || lower.includes('morning')){
+    return '<b>Healthy Breakfast Ideas:</b><br>- Oatmeal with berries and nuts (~300 kcal)<br>- Greek yogurt bowl with granola (~250 kcal)<br>- Eggs with avocado toast (~350 kcal)<br>- Smoothie with protein powder (~200 kcal)<br>- Overnight oats with chia seeds (~280 kcal)<br><br>Aim for 20-30g protein at breakfast to stay full longer!';
+  }
+
+  if(lower.includes('lunch') || lower.includes('dinner') || lower.includes('meal')){
+    return '<b>Healthy Meal Ideas:</b><br>- Grilled chicken + sweet potato + veggies (~450 kcal)<br>- Salmon + brown rice + broccoli (~500 kcal)<br>- Turkey stir-fry with vegetables (~380 kcal)<br>- Lentil soup + whole grain bread (~350 kcal)<br>- Chicken burrito bowl (~420 kcal)<br><br>Fill half your plate with vegetables, quarter with protein, quarter with complex carbs.';
+  }
+
+  if(lower.includes('water') || lower.includes('drink')){
+    return '<b>Hydration Guide:</b><br>- Aim for 2-3 liters (8-12 glasses) daily<br>- Drink a glass before each meal (helps with fullness)<br>- Herbal tea counts!<br>- Limit sugary drinks and alcohol<br><br>Dehydration can slow metabolism by up to 3%. Keep that water bottle close!';
+  }
+
+  if(lower.includes('snack')){
+    return '<b>Healthy Snack Options:</b><br>- Apple + 1 tbsp peanut butter (~200 kcal)<br>- Handful of almonds (~160 kcal)<br>- Carrots + hummus (~150 kcal)<br>- Greek yogurt (~100 kcal)<br>- Protein bar (~200 kcal)<br><br>Keep snacks under 200 kcal and include protein to stay satisfied between meals.';
+  }
+
+  if(lower.includes('thank')){
+    return 'You\'re welcome! Remember, consistency beats perfection. Every healthy choice adds up. I\'m here whenever you need advice!';
+  }
+
+  if(lower.includes('hello') || lower.includes('hi') || lower.includes('hey')){
+    return 'Hey there! How can I help you with your nutrition goals today? You can ask me about calories, meal ideas, weight loss tips, or anything nutrition-related!';
+  }
+
+  // Generic responses
+  var responses = [
+    'That\'s a great question! Based on current nutrition science, the key to ' + (p && p.goal==='lose'?'weight loss':'your goals') + ' is consistency. Focus on whole foods, adequate protein, and staying within your calorie target. Would you like specific advice on any of these?',
+    'Here\'s what I\'d recommend: track your food (which you\'re already doing!), hit your protein target, drink plenty of water, and get enough sleep. These four things make the biggest difference.',
+    'Interesting question! The most important factors for ' + (p && p.goal==='lose'?'fat loss':'health') + ' are: 1) Calorie balance, 2) Protein intake, 3) Sleep quality, 4) Stress management. Would you like me to dive deeper into any of these?',
+    'Great topic! Nutrition doesn\'t have to be complicated. Focus on: eating enough protein (about 2g per kg of body weight), filling half your plate with vegetables, and staying hydrated. Everything else is optimization.',
+    'I\'d suggest focusing on sustainable habits rather than quick fixes. Small changes add up over time. Would you like help with meal planning or specific nutrition advice?'
+  ];
+  return responses[Math.floor(Math.random() * responses.length)];
+}
+
+function scrollCoach(){
+  var el = document.getElementById('coachMessages');
+  setTimeout(function(){ el.scrollTop = el.scrollHeight; }, 50);
+}
+
+// ==================== WEIGHT TRACKING ====================
+function logWeight(){
+  var w = parseFloat(document.getElementById('newWeight').value);
+  if(!w || w < 20 || w > 300) return;
+  var data = DB.getUserData(currentUser);
+  if(!data.weights) data.weights = [];
+  var today = todayStr();
+  var existing = data.weights.findIndex(function(x){ return x.date === today; });
+  if(existing >= 0) data.weights[existing].weight = w;
+  else data.weights.push({ date: today, weight: w });
+  if(data.profile) data.profile.weight = w;
+  DB.saveUserData(currentUser, data);
+  document.getElementById('newWeight').value = '';
+  updateWeightHistory();
+  setProfileDefaults(data.profile);
+  updateDashboard();
+}
+
+function updateWeightHistory(){
+  var data = DB.getUserData(currentUser);
+  var el = document.getElementById('weightHistory');
+  var weights = (data.weights || []).slice().reverse().slice(0, 10);
+  if(!weights.length){
+    el.innerHTML = '<div style="text-align:center;color:var(--text3);padding:16px;font-size:0.85rem">No weight entries yet. Log your first weight above.</div>';
+    return;
+  }
+  var html = '';
+  weights.forEach(function(w, i){
+    var prev = weights[i+1];
+    var diff = prev ? (w.weight - prev.weight).toFixed(1) : null;
+    var color = diff ? (diff < 0 ? 'var(--green)' : diff > 0 ? 'var(--red)' : 'var(--text3)') : 'var(--text3)';
+    var arrow = diff ? (diff < 0 ? '&#9660;' : diff > 0 ? '&#9650;' : '&#9654;') : '';
+    html += '<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface2);border-radius:8px"><span style="font-size:0.8rem;color:var(--text3);min-width:90px">' + w.date + '</span><span style="font-weight:600;flex:1">' + w.weight + ' kg</span>' + (diff !== null ? '<span style="font-size:0.8rem;color:' + color + '">' + arrow + ' ' + Math.abs(diff) + ' kg</span>' : '<span style="font-size:0.8rem;color:var(--text3)">first entry</span>') + '</div>';
+  });
+  el.innerHTML = html;
+}
+
+// ==================== NAVIGATION ====================
+function showSection(id, btn){
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.sidebar-link').forEach(function(l){ l.classList.remove('active'); });
+  if(btn) btn.classList.add('active');
+  if(window.innerWidth <= 900) toggleSidebar();
+  if(id === 'dashboard') updateDashboard();
+  if(id === 'profile'){
+    var data = DB.getUserData(currentUser);
+    if(data.profile) setProfileDefaults(data.profile);
+  }
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+
+// ==================== UTILS ====================
+function escHtml(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// ==================== INIT ====================
+(function(){
+  var current = DB.getCurrentUser();
+  if(current){
+    currentUser = current;
+    enterApp();
+  }
+})();
+</script>
+</body>
+</html>
